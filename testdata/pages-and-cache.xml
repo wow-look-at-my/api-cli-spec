@@ -1,0 +1,32 @@
+<?xml version="1.1" encoding="UTF-8"?>
+<!-- A step that follows a cursor through every page, and a request whose answer a reader may keep. -->
+<config name="pages-and-cache">
+	<command name="issues" description="List every issue, one page per call.">
+		<steps>
+			<step name="pages" while="{{ .next_cursor }}" attempts="50">
+				<run>
+					<request>
+						<url>https://example.invalid/issues</url>
+						<query>
+							<if test="prev.next_cursor"><param name="cursor"><value name="prev.next_cursor"/></param></if>
+						</query>
+					</request>
+				</run>
+			</step>
+			<step name="numbered">
+				<while>{{ .more }}</while>
+				<run>
+					<request>
+						<url>https://example.invalid/events?page=<value name="page"/></url>
+					</request>
+				</run>
+			</step>
+		</steps>
+		<run>
+			<request cache="5m">
+				<url>https://example.invalid/labels</url>
+				<response jq="."/>
+			</request>
+		</run>
+	</command>
+</config>
