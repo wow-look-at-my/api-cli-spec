@@ -293,6 +293,11 @@
 				<xs:documentation>Error statuses that return their body rather than fail. Needs the built-in client.</xs:documentation>
 			</xs:annotation>
 		</xs:attribute>
+		<xs:attribute name="cache" type="interval">
+			<xs:annotation>
+				<xs:documentation>How long a reader may answer this request from a stored body in place of a send. The same rendered request names the same body.</xs:documentation>
+			</xs:annotation>
+		</xs:attribute>
 	</xs:complexType>
 
 	<xs:complexType name="response">
@@ -1590,6 +1595,11 @@
 					<xs:documentation>The element form of until=.</xs:documentation>
 				</xs:annotation>
 			</xs:element>
+			<xs:element name="while" type="templateText" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>The element form of while=.</xs:documentation>
+				</xs:annotation>
+			</xs:element>
 		</xs:all>
 		<xs:attribute name="name" type="nonEmpty" use="required">
 			<xs:annotation>
@@ -1611,14 +1621,19 @@
 				<xs:documentation>Poll: repeat until this predicate holds. It reads the last body as .status and .body.</xs:documentation>
 			</xs:annotation>
 		</xs:attribute>
+		<xs:attribute name="while" type="template">
+			<xs:annotation>
+				<xs:documentation>Pages: repeat while this predicate holds. It reads the last body as until= does. Each call reads the body before it at .prev and its own position at .page. The result is the list of bodies.</xs:documentation>
+			</xs:annotation>
+		</xs:attribute>
 		<xs:attribute name="interval" type="xs:token">
 			<xs:annotation>
-				<xs:documentation>The fixed wait between polls.</xs:documentation>
+				<xs:documentation>The fixed wait between polls, or between pages.</xs:documentation>
 			</xs:annotation>
 		</xs:attribute>
 		<xs:attribute name="attempts" type="xs:integer">
 			<xs:annotation>
-				<xs:documentation>The most polls before the step fails with the last body.</xs:documentation>
+				<xs:documentation>The most polls before the step fails with the last body. With while=, the most pages before the step fails.</xs:documentation>
 			</xs:annotation>
 		</xs:attribute>
 		<xs:attribute name="retries" type="xs:nonNegativeInteger">

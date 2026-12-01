@@ -54,6 +54,18 @@ The attribute inherits like `<confirm>` does, so one `watch=` on a group covers 
 
 A node whose action is a `<download>` never repeats, because a transfer is one thing. A reader rejects `watch=` on such a node at load time. A node that reaches a `<download>` by inheritance alone is fine: the reader ignores the interval there and says so. A tool call over MCP is one run, and a reader ignores the interval there too.
 
+## Pages
+
+`while=` on a step says the step repeats its run while the predicate holds. The predicate reads the last body, as `until=` does. Each call reads the body before it at `.prev`, and its own position at `.page`. The first call reads an empty `.prev` and a `.page` of zero. The step's result is the list of bodies, in call order.
+
+`attempts=` is the most calls a paged step makes. A reader fails the step when the predicate still holds after that many calls, because a list that stops early reads as a whole one. `interval=` is the wait between calls, and a paged step waits for none by default. `while=` and `until=` on one step are exclusive.
+
+## Cached responses
+
+`cache="5m"` on a request says a reader may answer it from a stored body for that long, in place of a send. The value is an `interval`. The rendered request is the key: the transport, the method, the URL, the headers and the body. A different credential therefore names a different body. A reader stores a successful answer only, and stores it before any shaping.
+
+A reader gives the user a way to skip the stored body for one invocation, `--no-cache` in api-cli.
+
 ## Decode
 
 `decode="csv"` on a `<run>` names the format of the output that run produces. A reader turns the output into data in that format. Every part of the language that reads the data then sees the same value. The language itself is tied to no one format.
@@ -184,6 +196,8 @@ These rules are part of the language. A conforming reader must reject a document
 | `transport=` names a declared transport | The name `http` is legal and declares nothing, so an `xs:keyref` rejects a correct document. |
 | At most one transport is the default | "At most one true" is not a uniqueness constraint. |
 | `allow-status=` needs the default transport | It reads which transport the request resolves to. |
+| `while=` and `until=` on one step are exclusive | Two attributes of one node. |
+| A `cache=` is greater than zero | A pattern cannot compare a duration. |
 | A precondition cannot read `.result` | It reads the template body. |
 | A template attribute and its element form are exclusive, and the element appears at most once | An attribute and a child element of the same node. |
 | `path=` on `<join>`, come as the attribute or as the element | The same. |
